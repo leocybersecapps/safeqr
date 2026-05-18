@@ -1,0 +1,15 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Block access to docs and metrics endpoints from the public internet
+	@internal {
+		path /docs /redoc /openapi.json
+	}
+	respond @internal 404
+
+	reverse_proxy api:8000 {
+		# Strip headers that would leak client IP downstream — backend doesn't need it
+		header_up -X-Forwarded-For
+		header_up -X-Real-IP
+	}
+}
